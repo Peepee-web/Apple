@@ -2,94 +2,179 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>綠手指丁丁 Green Finger Ting-Ting</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>幾何蘑菇森林 — Geometric Mushroom Forest</title>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
-<body>
-  <div id="app" class="gf-app">
-    <!-- Active Scene Background & Layer -->
-    <div id="scene-bg" class="gf-scene-bg"></div>
-    <div id="scene-root" class="gf-scene-root"></div>
+<body data-time="NOON">
+  <canvas id="scene-canvas" aria-label="幾何蘑菇森林 3D 場景"></canvas>
+  <div id="fade-veil" aria-hidden="true"></div>
+  <div id="hover-label" role="status" aria-live="polite"></div>
 
-    <!-- Permanent Top HUD -->
-    <header id="hud-top" class="gf-hud-top">
-      <div class="gf-hud-group">
-        <button id="btn-hamburger" class="gf-icon-btn" title="選單" aria-label="展開選單">
-          <svg viewBox="0 0 28 28" width="24" height="24">
-            <rect x="4" y="6" width="20" height="3.2" rx="1.6" fill="#4A3426"/>
-            <rect x="4" y="12.4" width="20" height="3.2" rx="1.6" fill="#4A3426"/>
-            <rect x="4" y="18.8" width="20" height="3.2" rx="1.6" fill="#4A3426"/>
-          </svg>
-        </button>
-        <button id="btn-book" class="gf-icon-btn gf-btn-book" title="種子百科" aria-label="種子百科">
-          <svg viewBox="0 0 28 28" width="24" height="24">
-            <path d="M5 7 Q10 5 14 8 Q18 5 23 7 L23 22 Q18 20 14 23 Q10 20 5 22 Z" fill="#F2C14E" stroke="#4A3426" stroke-width="2.2" stroke-linejoin="round"/>
-            <line x1="14" y1="8" x2="14" y2="22.5" stroke="#4A3426" stroke-width="2"/>
-            <path d="M8 12 L11.5 11.5 M16.5 11.5 L20 12" stroke="#4A3426" stroke-width="1.6" stroke-linecap="round"/>
-          </svg>
-          <span class="gf-hud-label">百科</span>
-        </button>
-        <div id="hud-season" class="gf-pill gf-season-pill"></div>
-      </div>
+  <!-- Minimalist Top HUD (bottom-left & bottom-right intentionally left empty) -->
+  <header class="hud-top">
+    <div class="hud-group">
+      <button type="button" id="btn-location" class="capsule" aria-label="開啟森林地圖">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon>
+          <line x1="9" y1="3" x2="9" y2="18"></line>
+          <line x1="15" y1="6" x2="15" y2="21"></line>
+        </svg>
+        <span id="location-name">向陽松坡</span>
+      </button>
 
-      <div class="gf-hud-group">
-        <div id="hud-coins" class="gf-pill gf-coins-pill"></div>
-        <button id="btn-audio" class="gf-icon-btn" title="音樂開關" aria-label="音樂開關"></button>
-        <button id="btn-dev" class="gf-icon-btn gf-btn-dev" title="開發除錯" aria-label="開發除錯">🛠</button>
-      </div>
-    </header>
-
-    <!-- Dev Debug Drawer -->
-    <div id="dev-panel" class="gf-dev-panel hidden">
-      <div class="gf-dev-title">開發測試工具</div>
-      <button id="dev-ff-hour" class="gf-btn gf-btn-sm gf-btn-amber">⏩ 時間快轉 (+1hr)</button>
-      <button id="dev-reset-tut" class="gf-btn gf-btn-sm gf-btn-sky">🎓 重置新手教學</button>
-      <button id="dev-add-coins" class="gf-btn gf-btn-sm gf-btn-olive">💰 +500 金幣</button>
-      <button id="dev-reset-all" class="gf-btn gf-btn-sm gf-btn-terra">↺ 重置存檔</button>
-      <div id="dev-info" class="gf-dev-info"></div>
+      <button type="button" id="btn-book" class="capsule" aria-label="開啟蘑菇圖鑑">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        <span>圖鑑</span>
+      </button>
     </div>
 
-    <!-- Hamburger Slide-out Sidebar -->
-    <div id="drawer-backdrop" class="gf-backdrop hidden"></div>
-    <aside id="menu-drawer" class="gf-drawer hidden" aria-label="主選單">
-      <div class="gf-drawer-head">
-        <div class="gf-drawer-title">🌿 綠手指丁丁</div>
-        <button id="btn-drawer-close" class="gf-close-btn">✕</button>
-      </div>
-      <nav class="gf-drawer-nav">
-        <button class="gf-drawer-item" data-modal="encyclopedia">📖 <span>種子百科</span></button>
-        <button class="gf-drawer-item" data-modal="warehouse">🎒 <span>倉庫</span></button>
-        <button class="gf-drawer-item" data-modal="decorShop">🛍 <span>商店（花店裝飾）</span></button>
-        <hr class="gf-divider" />
-        <button class="gf-drawer-item" data-nav="home">🏠 <span>返回首頁</span></button>
-        <button class="gf-drawer-item" data-nav="shop">💐 <span>花店</span></button>
-        <button class="gf-drawer-item" data-nav="garden">🌱 <span>花圃</span></button>
-        <button class="gf-drawer-item" data-nav="workbench">🪴 <span>工作臺</span></button>
-        <button class="gf-drawer-item" data-nav="street">🏘 <span>街上</span></button>
+    <div class="hud-group">
+      <nav class="time-bar" aria-label="時段切換">
+        <button type="button" class="time-btn" data-time-btn="DAWN" title="清晨">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 7a5 5 0 0 1 5 5H7a5 5 0 0 1 5-5z"></path>
+            <line x1="3" y1="16" x2="21" y2="16"></line>
+            <line x1="12" y1="3" x2="12" y2="4.5"></line>
+          </svg>
+          <span>晨</span>
+        </button>
+        <button type="button" class="time-btn active" data-time-btn="NOON" title="正午">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <line x1="12" y1="3" x2="12" y2="5"></line>
+            <line x1="12" y1="19" x2="12" y2="21"></line>
+            <line x1="3" y1="12" x2="5" y2="12"></line>
+            <line x1="19" y1="12" x2="21" y2="12"></line>
+          </svg>
+          <span>午</span>
+        </button>
+        <button type="button" class="time-btn" data-time-btn="DUSK" title="黃昏">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M17 15a5 5 0 0 0-10 0"></path>
+            <line x1="3" y1="15" x2="21" y2="15"></line>
+            <line x1="6" y1="19" x2="18" y2="19"></line>
+          </svg>
+          <span>昏</span>
+        </button>
+        <button type="button" class="time-btn" data-time-btn="NIGHT" title="夜晚">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path>
+          </svg>
+          <span>夜</span>
+        </button>
+        <span class="time-divider" aria-hidden="true"></span>
+        <button type="button" id="btn-time-auto" class="time-btn time-auto-btn active" title="自動晝夜循環">自動</button>
       </nav>
-      <div class="gf-drawer-footer">
-        <div class="gf-drawer-stat" id="drawer-stats"></div>
-      </div>
-    </aside>
 
-    <!-- Generic Modal Container (Encyclopedia / Warehouse / Decor Shop / Mystery Reveal / Summary) -->
-    <div id="modal-root" class="gf-modal-backdrop hidden">
-      <div class="gf-modal-card" id="modal-card"></div>
+      <button type="button" id="btn-audio" class="capsule capsule-icon-only" aria-label="開啟環境音" title="環境音">
+        <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="22" y1="9" x2="16" y2="15"></line>
+          <line x1="16" y1="9" x2="22" y2="15"></line>
+        </svg>
+        <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true" style="display:none">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+      </button>
     </div>
+  </header>
 
-    <!-- Toast Container -->
-    <div id="toast-container" class="gf-toast-container"></div>
+  <!-- 6-Node Forest Trail Map Modal -->
+  <div id="map-modal" class="modal-backdrop" hidden>
+    <div class="modal-panel map-panel" role="dialog" aria-modal="true" aria-label="森林小徑地圖">
+      <div class="modal-header">
+        <h2 class="modal-title">森林地圖</h2>
+        <button type="button" id="map-close" class="modal-close" aria-label="關閉地圖">
+          <svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="map-body">
+        <svg id="map-svg" class="map-svg" viewBox="0 0 100 74" aria-label="六處森林節點"></svg>
+      </div>
+    </div>
   </div>
 
-  <script src="src/assets.js"></script>
-  <script src="src/data.js"></script>
-  <script src="src/svgArt.js"></script>
-  <script src="src/audio.js"></script>
-  <script src="src/store.js"></script>
-  <script src="src/modals.js"></script>
-  <script src="src/scenes.js"></script>
-  <script src="src/workbench.js"></script>
-  <script src="src/main.js"></script>
+  <!-- Encyclopedia Modal -->
+  <div id="book-modal" class="modal-backdrop" hidden>
+    <div class="modal-panel book-panel" role="dialog" aria-modal="true" aria-label="蘑菇圖鑑">
+      <div class="modal-header">
+        <h2 class="modal-title">蘑菇圖鑑</h2>
+        <div class="modal-header-right">
+          <span id="book-count" class="book-count">已收錄 0 / 32</span>
+          <button type="button" id="book-close" class="modal-close" aria-label="關閉圖鑑">
+            <svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="book-filters" role="tablist" aria-label="篩選分類">
+        <button type="button" class="filter-pill active" data-filter="all">全部</button>
+        <button type="button" class="filter-pill" data-filter="common">共通</button>
+        <button type="button" class="filter-pill" data-filter="location_only">地點限定</button>
+        <button type="button" class="filter-pill" data-filter="time_only">時段限定</button>
+        <button type="button" class="filter-pill" data-filter="secret">雙重限定</button>
+      </div>
+
+      <div id="book-grid" class="book-grid"></div>
+
+      <div class="book-footer">
+        <button type="button" id="btn-reset" class="reset-link">重置紀錄</button>
+        <div id="reset-confirm" class="reset-confirm" hidden>
+          <span>確定清除所有採集與冷卻紀錄？</span>
+          <button type="button" id="btn-reset-yes" class="reset-btn-small danger">確認重置</button>
+          <button type="button" id="btn-reset-cancel" class="reset-btn-small">取消</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D Mushroom Detail Modal -->
+  <div id="detail-modal" class="modal-backdrop" hidden>
+    <div class="modal-panel detail-panel" role="dialog" aria-modal="true" aria-label="蘑菇詳情">
+      <div class="modal-header">
+        <h2 class="modal-title">樣本觀察</h2>
+        <button type="button" id="detail-close" class="modal-close" aria-label="關閉詳情">
+          <svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="detail-body">
+        <div id="detail-viewport" class="detail-viewport" title="拖曳旋轉檢視 3D 模型"></div>
+        <span id="detail-type" class="detail-badge"></span>
+        <h3 id="detail-name" class="detail-name"></h3>
+        <div id="detail-cond" class="detail-cond"></div>
+        <p id="detail-desc" class="detail-desc"></p>
+        <div class="detail-stats">
+          <div>採集次數<strong id="detail-count">0</strong></div>
+          <div>首次採集<strong id="detail-date">—</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="webgl-fallback" class="fallback-banner" hidden>
+    <div>
+      無法載入 Three.js 引擎。<br />
+      請確認網路連線正常，並重新整理頁面。
+    </div>
+  </div>
+
+  <!-- Three.js r147 UMD build works over both http:// and file:// -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/mushrooms.js"></script>
+  <script src="js/locations.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/viewer.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
